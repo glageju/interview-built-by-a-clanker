@@ -21,10 +21,9 @@ function PersonaDetailPage() {
 
   const { data: favorites = [] } = useQuery({
     queryKey: ["favorites"],
-    queryFn: async () => {
-      const res = await api.get<{ favorites: Persona[] }>("/favorites");
-      return res.favorites.map((p) => p.id);
-    },
+    queryFn: () => api.get<{ favorites: Persona[] }>("/favorites"),
+    select: (data) => data.favorites.map((p) => p.id),
+    enabled: !!user,
   });
 
   const isFavorited = favorites.includes(personaId);
