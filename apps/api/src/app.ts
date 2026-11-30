@@ -14,7 +14,7 @@ export async function buildApp(opts: { logger?: boolean } = {}) {
   await app.register(cors, {
     origin: "http://localhost:5173",
     credentials: true,
-    methods: ["GET", "POST", "PUT", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   });
   // Unset JWT_SECRET → random per-boot secret: the default run works, and old tokens die on restart.
   const secret = process.env.JWT_SECRET || randomBytes(32).toString("hex");
