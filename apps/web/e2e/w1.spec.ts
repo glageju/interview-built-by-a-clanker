@@ -17,8 +17,12 @@ async function corsPassthrough(page: Page) {
     if (route.request().method() === "OPTIONS") {
       return route.fulfill({ status: 204, headers: cors });
     }
-    const response = await route.fetch();
-    await route.fulfill({ response, headers: { ...response.headers(), ...cors } });
+    try {
+      const response = await route.fetch();
+      await route.fulfill({ response, headers: { ...response.headers(), ...cors } });
+    } catch {
+      // The page closed while a background refetch was in flight; nothing to deliver.
+    }
   });
 }
 
@@ -75,6 +79,8 @@ test("#14 body-less DELETE does not claim a JSON body (J4.6/J5.3)", async ({ pag
 
 test("#17 zod 400 renders a readable message, not [object Object]", async ({ page }) => {
   await page.goto("/register");
+  // Skip the browser's minLength check so the request reaches the API's zod validation.
+  await page.locator("form").evaluate((f: HTMLFormElement) => (f.noValidate = true));
   await page.getByPlaceholder("Your username").fill("ab");
   await page.getByPlaceholder("you@example.com").fill(`w1z${Date.now()}@example.com`);
   await page.getByPlaceholder("Min 6 characters").fill("secret123");

@@ -14,6 +14,26 @@ function getToken(): string | null {
   return localStorage.getItem("auth_token");
 }
 
+// The API sends `error` as a string, or as a zod `flatten()` object on 400s.
+function errorMessage(body: unknown, status: number): string {
+  const error = (body as { error?: unknown } | null)?.error;
+  if (typeof error === "string") return error;
+  if (error && typeof error === "object") {
+    const { formErrors = [], fieldErrors = {} } = error as {
+      formErrors?: string[];
+      fieldErrors?: Record<string, string[] | undefined>;
+    };
+    const parts = [
+      ...formErrors,
+      ...Object.entries(fieldErrors).map(
+        ([field, msgs]) => `${field}: ${(msgs ?? []).join(", ")}`,
+      ),
+    ];
+    if (parts.length) return parts.join("; ");
+  }
+  return `Request failed: ${status}`;
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -35,10 +55,7 @@ async function request<T>(
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new ApiError(
-      response.status,
-      body.error ?? `Request failed: ${response.status}`,
-    );
+    throw new ApiError(response.status, errorMessage(body, response.status));
   }
 
   return response.json() as Promise<T>;
