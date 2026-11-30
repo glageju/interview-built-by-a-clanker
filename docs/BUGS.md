@@ -40,32 +40,34 @@ On the default run J3.2 and everything from J3.6 to J7 fails at #1. The sweep ra
 
 | # | Title | Kind | Risk | Batch | Depends on | Status |
 |---|---|---|---|---|---|---|
-| 1 | Auth skipped unless `ENFORCE_AUTH=true` → every protected route 500 | Security | high | S | — | open |
-| 2 | `DELETE /cart/:itemId` deletes another user's item (IDOR) | Security | high | S | 1 | open |
-| 3 | Unsalted 32-bit password hash; colliding passwords log in | Security | high | S | — | open |
-| 4 | Hard-coded JWT secret, no expiry, token for missing user accepted, ids reused | Security | high | S | 1 | open |
-| 5 | Logout leaves token in localStorage; reload signs back in | Security | medium | S | — | open |
-| 6 | Token in localStorage readable by any XSS | Security | low | S | 4 | open (proposal) |
-| 7 | CORS `methods` omits DELETE | Bug | high | S | — | open |
-| 8 | Login response omits `username` → blank nav name | Bug | medium | S | — | open |
-| 9 | Session restore keeps token on non-401 failure | Bug | medium | S | 1 | open |
-| 10 | `minPrice` filter uses `<=` (inverted) | Bug | high | A | — | open |
-| 11 | Checkout never empties the cart → double orders | Bug | high | A | 1 | open |
-| 12 | `personaFilterSchema` unused: `minPrice=abc`, `specialty=Bogus` → 200 [], `0` dropped | Bug | medium | A | — | open |
-| 13 | `POST /favorites` with no body → 500 | Bug | medium | A | 1 | open |
-| 14 | Client sends `Content-Type: application/json` on body-less DELETE → 400 | Bug | high | W1 | 1, 7 | open |
-| 15 | Cart badge key `["cart-count"]` never invalidated | Bug | medium | W1 | 1 | open |
-| 16 | `−` at qty 1 sends 0 → silent 400; cart mutation errors not rendered | Bug | low | W1 | 1 | open |
-| 17 | Zod 400 shown as `[object Object]` | Bug | low | W1 | — | open |
-| 18 | Query client retries 4xx | Bug | low | W1 | — | unconfirmed |
-| 19 | Catalog `queryKey` ignores filters → list never changes | Bug | high | W2 | — | open |
-| 20 | Persona card shows price × 100 ($4999.00) | Bug | high | W2 | — | open |
-| 21 | Favorite heart toggle inverted | Bug | high | W2 | 1, 7, 14 | open |
-| 22 | `["favorites"]` key holds two shapes → empty list / white-screen crash; fetched while logged out | Bug | medium | W2 | 1 | open |
-| 23 | StarRating gradient `id="half"` duplicated across cards | Bug | low | W2 | — | open |
-| 24 | UI drops `minPrice=0` / `maxPrice=0` (truthiness) | Bug | low | W2 | 12 | open |
-| 25 | Emails unique only case-sensitively; whitespace-only username/name accepted | Bug | low | V | — | open |
-| 26 | Cart quantity has no upper bound (1e9 accepted) | Bug | low | V | — | open |
+| 1 | Auth skipped unless `ENFORCE_AUTH=true` → every protected route 500 | Security | high | S | — | fixed (PR #5, merged) |
+| 2 | `DELETE /cart/:itemId` deletes another user's item (IDOR) | Security | high | S | 1 | fixed (PR #5, merged) |
+| 3 | Unsalted 32-bit password hash; colliding passwords log in | Security | high | S | — | fixed (PR #5, merged) |
+| 4 | Hard-coded JWT secret, no expiry, token for missing user accepted, ids reused | Security | high | S | 1 | fixed (PR #5, merged) |
+| 5 | Logout leaves token in localStorage; reload signs back in | Security | medium | S | — | fixed (PR #5, merged) |
+| 6 | Token in localStorage readable by any XSS | Security | low | S | 4 | proposal (PR #5 notes) |
+| 7 | CORS `methods` omits DELETE | Bug | high | S | — | fixed (PR #5, merged) |
+| 8 | Login response omits `username` → blank nav name | Bug | medium | S | — | fixed (PR #5, merged) |
+| 9 | Session restore keeps token on non-401 failure | Bug | medium | S | 1 | fixed (PR #5, merged) |
+| 10 | `minPrice` filter uses `<=` (inverted) | Bug | high | A | — | fixed (PR #3, merged) |
+| 11 | Checkout never empties the cart → double orders | Bug | high | A | 1 | fixed (PR #3, merged) |
+| 12 | `personaFilterSchema` unused: `minPrice=abc`, `specialty=Bogus` → 200 [], `0` dropped | Bug | medium | A | — | fixed (PR #3, merged) |
+| 13 | `POST /favorites` with no body → 500 | Bug | medium | A | 1 | fixed (PR #3, merged) |
+| 14 | Client sends `Content-Type: application/json` on body-less DELETE → 400 | Bug | high | W1 | 1, 7 | fixed (PR #6, merged) |
+| 15 | Cart badge key `["cart-count"]` never invalidated | Bug | medium | W1 | 1 | fixed (PR #6, merged) |
+| 16 | `−` at qty 1 sends 0 → silent 400; cart mutation errors not rendered | Bug | low | W1 | 1 | fixed (PR #6, merged) |
+| 17 | Zod 400 shown as `[object Object]` | Bug | low | W1 | — | fixed (PR #6, merged) |
+| 18 | Query client retries 4xx | Bug | low | W1 | — | fixed (PR #6, merged) |
+| 19 | Catalog `queryKey` ignores filters → list never changes | Bug | high | W2 | — | fixed (PR #4, merged) |
+| 20 | Persona card shows price × 100 ($4999.00) | Bug | high | W2 | — | fixed (PR #4, merged) |
+| 21 | Favorite heart toggle inverted | Bug | high | W2 | 1, 7, 14 | fixed (PR #4, merged) |
+| 22 | `["favorites"]` key holds two shapes → empty list / white-screen crash; fetched while logged out | Bug | medium | W2 | 1 | fixed (PR #4, merged) |
+| 23 | StarRating gradient `id="half"` duplicated across cards | Bug | low | W2 | — | fixed (PR #4, merged) |
+| 24 | UI drops `minPrice=0` / `maxPrice=0` (truthiness) | Bug | low | W2 | 12 | fixed (PR #4, merged) |
+| 25 | Emails unique only case-sensitively; whitespace-only username/name accepted | Bug | low | V | — | fixed (PR #2, merged) |
+| 26 | Cart quantity has no upper bound (1e9 accepted) | Bug | low | V | — | fixed (PR #2, merged) |
+| 28 | Web on any port but :5173 → CORS blocks every fetch; catalog silently empty (user report) | Bug | high | C | S | open |
+| 27 | Cart merge `existing.quantity += quantity` exceeds the 99 cap (new, from V review) | Bug | low | A | 1, 26 | fixed (PR #3, merged) |
 
 ### #1 Auth skipped unless `ENFORCE_AUTH=true`
 The user signs in fine, but the cart, favorites, checkout and `/auth/me` all fail. The API answers **500**, which looks like a server crash, not an auth problem. Expected: a valid token gets 200, and a missing or bad token gets 401 (GLOSSARY "Token"). Repro: `curl -s localhost:3001/cart -H "Authorization: Bearer <valid>"` → `500 "Cannot destructure property 'id' of 'request.user' as it is null."`. Root cause: `apps/api/src/middleware/auth.ts:3,9-11` returns before `jwtVerify()` unless an undocumented env flag is set. `request.user` stays null and every handler that destructures it throws. Hypothesis: the planted kill-switch, not a jwt bug, because `ENFORCE_AUTH=true` gives correct 200/401. Fix: always `await request.jwtVerify()`, `return reply.code(401)` on failure, and delete the flag.
@@ -145,6 +147,12 @@ Root cause: `apps/web/src/routes/index.tsx:23-24,38-39` truthiness checks. Fix: 
 ### #26 Unbounded quantity
 `quantity: 1e9` gives total `49990000000`, and checkout accepts it. Root cause: `packages/shared/src/schemas/cart.ts:15,21` have no `.max()`. Fix: `.max(99)` (*assumed* cap).
 
+### #27 Cart merge exceeds the quantity cap
+Found by batch V's review. With #26 the request schemas cap quantity at 99, but `apps/api/src/db.ts:~421` merges with `existing.quantity += quantity`, so two adds of 99 make a 198 line. Expected: a line never exceeds 99 (*assumed* cap). Fix: reject the overflowing add with 400. Test: add 99, add 1 → 400, line stays 99.
+
+### #28 Catalog empty on a second dev server
+Reported by the user mid-session: "I still cannot see the cards." A second `pnpm dev` while :5173 is taken makes Vite fall back to :5174 (`apps/web/vite.config.ts` has `port: 5173`, no `strictPort`). The API allows only `http://localhost:5173` (`apps/api/src/app.ts` CORS `origin`), so every fetch is blocked, and the catalog renders nothing instead of an error. The preflight answers **204** yet fails. Repro (Playwright, `scratchpad/cards.spec.ts`): `PORT 5173: price tags=15; errors=[]`, `PORT 5174: price tags=0; errors=["Access to fetch at 'http://localhost:3001/personas' from origin 'http://localhost:5174' has been blocked by CORS policy …"]`. Hypothesis: hard-coded origin plus silent port fallback. Fix: dev CORS allows any `http://localhost:<port>`; `strictPort: true`; the catalog renders its error state. Batch C after S merges (S owns `app.ts`).
+
 ## Dropped
 
 - In-memory state lost on restart (`db.ts`): the README says "in-memory database", so it's by design. The security part (reused ids) is #4.
@@ -155,11 +163,12 @@ Root cause: `apps/web/src/routes/index.tsx:23-24,38-39` truthiness checks. Fix: 
 
 | Batch | Kind | Files it owns | Findings | Depends on | Est. (min) | PR | Merged |
 |---|---|---|---|---|---|---|---|
-| S | Security (+ bugs in its files) | `api/src/middleware/auth.ts`, `api/src/app.ts`, `api/src/index.ts`, `api/src/routes/auth.ts`, `api/src/routes/cart.ts`, `web/src/lib/auth.tsx` | 1, 2, 4, 3, 7, 5, 8, 9, 6 | — | 15 | | |
-| A | Bug (API) | `api/src/db.ts`, `api/src/routes/personas.ts`, `api/src/routes/checkout.ts`, `api/src/routes/favorites.ts` | 10, 11, 12, 13, F4(db) | S for #11/#13 evidence | 12 | | |
-| W2 | Bug (web pages) | `web/src/routes/index.tsx`, `web/src/components/PersonaCard.tsx`, `web/src/routes/personas/$personaId.tsx`, `web/src/routes/favorites.tsx`, `web/src/components/StarRating.tsx`, `web/src/routes/checkout.tsx` | 19, 20, 21, 22, 23, 24, F4(web) | S for #21/#22 evidence | 15 | | |
-| W1 | Bug (web shell) | `web/src/lib/api.ts`, `web/src/lib/queryClient.ts`, `web/src/routes/__root.tsx`, `web/src/components/CartItem.tsx`, `web/src/routes/cart.tsx` | 14, 15, 16, 17, 18 | S for evidence | 12 | | |
-| V | Bug (shared) | `packages/shared/src/schemas/*` | 25, 26 | — | 6 | | |
+| S | Security (+ bugs in its files) | `api/src/middleware/auth.ts`, `api/src/app.ts`, `api/src/index.ts`, `api/src/routes/auth.ts`, `api/src/routes/cart.ts`, `web/src/lib/auth.tsx` | 1, 2, 4, 3, 7, 5, 8, 9, 6 | — | 15 | #5 | yes |
+| A | Bug (API) | `api/src/db.ts`, `api/src/routes/personas.ts`, `api/src/routes/checkout.ts`, `api/src/routes/favorites.ts` | 10, 11, 12, 13, 27, F4(db) | S for #11/#13 evidence | 12 | #3 | yes |
+| W2 | Bug (web pages) | `web/src/routes/index.tsx`, `web/src/components/PersonaCard.tsx`, `web/src/routes/personas/$personaId.tsx`, `web/src/routes/favorites.tsx`, `web/src/components/StarRating.tsx`, `web/src/routes/checkout.tsx` | 19, 20, 21, 22, 23, 24, F4(web) | S for #21/#22 evidence | 15 | #4 | yes |
+| W1 | Bug (web shell) | `web/src/lib/api.ts`, `web/src/lib/queryClient.ts`, `web/src/routes/__root.tsx`, `web/src/components/CartItem.tsx`, `web/src/routes/cart.tsx` | 14, 15, 16, 17, 18 | S for evidence | 12 | #6 | yes |
+| C | Bug (config) | `api/src/app.ts` (after S), `web/vite.config.ts`, `web/src/routes/index.tsx` (after W2) | 28 | S, W2 | 6 | | |
+| V | Bug (shared) | `packages/shared/src/schemas/*` | 25, 26 | — | 6 | #2 | yes |
 
 **Clock deviation**: every batch needs #1 fixed before its auth findings can go red to green on the default run. Waiting would serialize the whole window, so A, W1 and W2 start now. Each fixes its auth-independent findings first and writes its auth-dependent tests, then runs `git merge bugfix` when S lands and turns those green. Tests live in `apps/api/test/*.test.ts` (one file per batch: `security.test.ts`, `api-bugs.test.ts`, `shared.test.ts`) and `apps/web/e2e/*.spec.ts` (`w1.spec.ts`, `w2.spec.ts`).
 
