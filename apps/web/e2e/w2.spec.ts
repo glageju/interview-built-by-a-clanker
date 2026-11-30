@@ -2,6 +2,9 @@ import { test, expect, type Page } from "@playwright/test";
 
 const API = "http://localhost:3001";
 const BASE = process.env.PW_BASE_URL;
+// Optional: send API traffic to another real API instance (e.g. one started
+// with ENFORCE_AUTH=true) while the SPA still calls :3001.
+const UPSTREAM = process.env.PW_API_UPSTREAM ?? API;
 if (BASE) test.use({ baseURL: BASE });
 
 // When running the SPA on a non-5173 port, pass API calls through to the real
@@ -20,7 +23,7 @@ async function corsPassthrough(page: Page) {
         },
       });
     }
-    const res = await route.fetch();
+    const res = await route.fetch({ url: route.request().url().replace(API, UPSTREAM) });
     await route.fulfill({
       response: res,
       headers: { ...res.headers(), "access-control-allow-origin": origin },
@@ -32,7 +35,7 @@ const cards = (page: Page) => page.locator('a[href^="/personas/"]');
 
 async function login(page: Page) {
   const n = `${Date.now()}${Math.floor(Math.random() * 1e6)}`;
-  const res = await page.request.post(`${API}/auth/register`, {
+  const res = await page.request.post(`${UPSTREAM}/auth/register`, {
     data: { username: `w2u${n}`, email: `w2-${n}@example.com`, password: "password123" },
   });
   expect(res.status()).toBe(201);
@@ -119,7 +122,7 @@ test("#21 first heart click on an unfavorited persona sends POST /favorites (J5.
 
 test("#22 favorites -> detail -> favorites never white-screens and shows the favorite (J5.2)", async ({ page }) => {
   const token = await login(page);
-  const add = await page.request.post(`${API}/favorites`, {
+  const add = await page.request.post(`${UPSTREAM}/favorites`, {
     data: { personaId: "p-003" },
     headers: { Authorization: `Bearer ${token}` },
   });
