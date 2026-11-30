@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 const API = "http://localhost:3001";
 const BASE = process.env.PW_BASE_URL;
+// TODO: remove PW_API_UPSTREAM once #1 (batch S) is merged.
 // Optional: send API traffic to another real API instance (e.g. one started
 // with ENFORCE_AUTH=true) while the SPA still calls :3001.
 const UPSTREAM = process.env.PW_API_UPSTREAM ?? API;
@@ -93,12 +94,18 @@ test("#23 each partial-star gradient id is unique on the catalog", async ({ page
   for (const f of fills) expect(ids).toContain(f);
 });
 
-test("#24 /?minPrice=0 sends minPrice=0 to the API", async ({ page }) => {
+async function personasQuery(page: Page, path: string) {
   const req = page.waitForRequest(
     (r) => r.url().startsWith(`${API}/personas`) && r.method() === "GET",
   );
-  await page.goto("/?minPrice=0");
-  expect(new URL((await req).url()).searchParams.get("minPrice")).toBe("0");
+  await page.goto(path);
+  return new URL((await req).url()).searchParams;
+}
+
+test("#24 0 price bounds reach the API; empty bounds stay absent", async ({ page }) => {
+  expect((await personasQuery(page, "/?minPrice=0")).get("minPrice")).toBe("0");
+  expect((await personasQuery(page, "/?maxPrice=0")).get("maxPrice")).toBe("0");
+  expect((await personasQuery(page, "/?minPrice=")).has("minPrice")).toBe(false);
 });
 
 test("#21 first heart click on an unfavorited persona sends POST /favorites (J5.1)", async ({ page }) => {

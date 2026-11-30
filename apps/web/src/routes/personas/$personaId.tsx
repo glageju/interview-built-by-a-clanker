@@ -4,6 +4,7 @@ import { api } from "~/lib/api";
 import { useAuth } from "~/lib/auth";
 import { queryClient } from "~/lib/queryClient";
 import { StarRating } from "~/components/StarRating";
+import { favoritesQueryOptions } from "~/routes/favorites";
 import type { Persona, Cart } from "@acme/shared";
 
 export const Route = createFileRoute("/personas/$personaId")({
@@ -20,8 +21,7 @@ function PersonaDetailPage() {
   });
 
   const { data: favorites = [] } = useQuery({
-    queryKey: ["favorites"],
-    queryFn: () => api.get<{ favorites: Persona[] }>("/favorites"),
+    ...favoritesQueryOptions,
     select: (data) => data.favorites.map((p) => p.id),
     enabled: !!user,
   });

@@ -20,8 +20,14 @@ export const Route = createFileRoute("/")({
     q: (search.q as string) || undefined,
     specialty: (search.specialty as string) || undefined,
     tier: (search.tier as string) || undefined,
-    minPrice: search.minPrice !== undefined ? Number(search.minPrice) : undefined,
-    maxPrice: search.maxPrice !== undefined ? Number(search.maxPrice) : undefined,
+    minPrice:
+      search.minPrice !== undefined && search.minPrice !== ""
+        ? Number(search.minPrice)
+        : undefined,
+    maxPrice:
+      search.maxPrice !== undefined && search.maxPrice !== ""
+        ? Number(search.maxPrice)
+        : undefined,
     sort: (search.sort as string) || undefined,
   }),
   component: BrowsePage,
