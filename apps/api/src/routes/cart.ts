@@ -47,7 +47,9 @@ export async function cartRoutes(app: FastifyInstance) {
       return reply.status(404).send({ error: "Persona not found" });
     }
 
-    db.cart.add(userId, personaId, quantity);
+    if (!db.cart.add(userId, personaId, quantity)) {
+      return reply.status(400).send({ error: "Quantity exceeds the maximum per item" });
+    }
     return enrichCartItems(userId);
   });
 
@@ -75,7 +77,7 @@ export async function cartRoutes(app: FastifyInstance) {
     async (request, reply) => {
       const { id: userId } = request.user as { id: string };
       const item = db.cart.getById(request.params.itemId);
-      if (!item) {
+      if (!item || item.userId !== userId) {
         return reply.status(404).send({ error: "Cart item not found" });
       }
 

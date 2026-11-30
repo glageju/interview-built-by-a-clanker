@@ -1,19 +1,19 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-
-const ENFORCE_AUTH = process.env.ENFORCE_AUTH === "true";
+import { db } from "../db.js";
 
 export async function authenticate(
   request: FastifyRequest,
   reply: FastifyReply
 ) {
-  if (!ENFORCE_AUTH) {
-    return;
-  }
-
   try {
     await request.jwtVerify();
   } catch {
-    reply.status(401).send({ error: "Unauthorized" });
+    return reply.code(401).send({ error: "Unauthorized" });
+  }
+
+  const { id } = request.user as { id?: unknown };
+  if (typeof id !== "string" || !db.users.getById(id)) {
+    return reply.code(401).send({ error: "Unauthorized" });
   }
 }
 

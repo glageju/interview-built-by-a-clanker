@@ -35,6 +35,8 @@ function CartPage() {
     },
   });
 
+  const mutationError = updateQuantity.error ?? removeItem.error;
+
   if (!user) {
     return (
       <div className="text-center py-16">
@@ -83,6 +85,12 @@ function CartPage() {
   return (
     <div>
       <h1 className="text-3xl font-bold text-gray-900 mb-8">Your Cart</h1>
+
+      {mutationError && (
+        <p role="alert" className="text-red-600 text-sm mb-4">
+          {mutationError.message}
+        </p>
+      )}
 
       <div className="flex flex-col lg:flex-row gap-8">
         <div className="flex-1 space-y-4">

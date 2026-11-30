@@ -4,6 +4,7 @@ import { api } from "~/lib/api";
 import { useAuth } from "~/lib/auth";
 import { queryClient } from "~/lib/queryClient";
 import { StarRating } from "~/components/StarRating";
+import { favoritesQueryOptions } from "~/routes/favorites";
 import type { Persona, Cart } from "@acme/shared";
 
 export const Route = createFileRoute("/personas/$personaId")({
@@ -20,11 +21,9 @@ function PersonaDetailPage() {
   });
 
   const { data: favorites = [] } = useQuery({
-    queryKey: ["favorites"],
-    queryFn: async () => {
-      const res = await api.get<{ favorites: Persona[] }>("/favorites");
-      return res.favorites.map((p) => p.id);
-    },
+    ...favoritesQueryOptions,
+    select: (data) => data.favorites.map((p) => p.id),
+    enabled: !!user,
   });
 
   const isFavorited = favorites.includes(personaId);
@@ -39,7 +38,7 @@ function PersonaDetailPage() {
 
   const toggleFavorite = useMutation({
     mutationFn: () =>
-      !isFavorited
+      isFavorited
         ? api.delete(`/favorites/${personaId}`)
         : api.post("/favorites", { personaId }),
     onSuccess: () => {
