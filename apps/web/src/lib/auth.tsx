@@ -39,7 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(u);
       })
       .catch((err) => {
-        if (err instanceof ApiError && err.status === 401) {
+        // Any 4xx means this token can't restore a session; 5xx/network may be transient.
+        if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
           localStorage.removeItem("auth_token");
           setToken(null);
         }
