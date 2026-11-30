@@ -72,3 +72,15 @@ describe("#13 POST /favorites validates its body", () => {
     expect(res.statusCode).toBe(400);
   });
 });
+
+describe("#27 merged cart line never exceeds the 99 quantity cap", () => {
+  it("add 99 then add 1 → 400 and the line stays 99", async () => {
+    const { app, headers } = await signedIn();
+    const add = (quantity: number) =>
+      app.inject({ method: "POST", url: "/cart", headers, payload: { personaId: "p-001", quantity } });
+    expect((await add(99)).statusCode).toBe(200);
+    expect((await add(1)).statusCode).toBe(400);
+    const cart = await app.inject({ url: "/cart", headers });
+    expect(cart.json().items[0].quantity).toBe(99);
+  });
+});

@@ -20,6 +20,8 @@ const orders = new Map<string, Order>();
 let cartItemCounter = 0;
 let orderCounter = 0;
 
+export const MAX_CART_QUANTITY = 99;
+
 function nextCartItemId(): string {
   return `cart-${++cartItemCounter}`;
 }
@@ -412,12 +414,14 @@ export const db = {
     getById(id: string): CartEntry | undefined {
       return cartItems.get(id);
     },
-    add(userId: string, personaId: string, quantity: number): CartEntry {
+    add(userId: string, personaId: string, quantity: number): CartEntry | null {
       const existing = Array.from(cartItems.values()).find(
         (item) => item.userId === userId && item.personaId === personaId
       );
 
       if (existing) {
+        // Merging must not push a line past the cap the schemas enforce per request.
+        if (existing.quantity + quantity > MAX_CART_QUANTITY) return null;
         existing.quantity += quantity;
         cartItems.set(existing.id, existing);
         return existing;
