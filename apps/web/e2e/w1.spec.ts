@@ -77,6 +77,28 @@ test("#14 body-less DELETE does not claim a JSON body (J4.6/J5.3)", async ({ pag
   expect(await res?.text()).not.toContain("FST_ERR_CTP_EMPTY_JSON_BODY");
 });
 
+// J5.3: green once S (#1 auth, #7 CORS DELETE) and W2 (#21 inverted heart toggle) land.
+test("#14 unfavorite sends a DELETE that succeeds (J5.3)", async ({ page }) => {
+  await registerViaUi(page);
+  const token = await page.evaluate(() => localStorage.getItem("auth_token"));
+  await page.request.post("http://localhost:3001/favorites", {
+    headers: { authorization: `Bearer ${token}` },
+    data: { personaId: "p-001" },
+  });
+  await openRex(page);
+  const heart = page.locator("button:has(svg path[d^='M4.318'])");
+  await expect(heart.locator("svg")).toHaveAttribute("fill", "currentColor");
+
+  const del = page.waitForResponse(
+    (r) => r.request().method() === "DELETE" && r.url() === "http://localhost:3001/favorites/p-001",
+  );
+  await heart.click();
+  const res = await del;
+  expect(res.request().headers()["content-type"]).toBeUndefined();
+  expect(res.status()).toBeGreaterThanOrEqual(200);
+  expect(res.status()).toBeLessThan(300);
+});
+
 test("#17 zod 400 renders a readable message, not [object Object]", async ({ page }) => {
   await page.goto("/register");
   // Skip the browser's minLength check so the request reaches the API's zod validation.
@@ -130,7 +152,14 @@ test("#16 − disabled at quantity 1; remove works; mutation errors render", asy
   await page.getByRole("button", { name: "+", exact: true }).click();
   await expect(minus).toBeEnabled();
 
+  const del = page.waitForResponse(
+    (r) => r.request().method() === "DELETE" && r.url().startsWith("http://localhost:3001/cart/"),
+  );
   await page.getByRole("button", { name: "Remove" }).click();
+  const res = await del; // J4.6: the remove DELETE itself succeeds
+  expect(res.request().headers()["content-type"]).toBeUndefined();
+  expect(res.status()).toBeGreaterThanOrEqual(200);
+  expect(res.status()).toBeLessThan(300);
   await expect(page.getByText("Your cart is empty")).toBeVisible();
 });
 
