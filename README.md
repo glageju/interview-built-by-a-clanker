@@ -20,6 +20,11 @@ pnpm dev
 - Frontend: http://localhost:5173
 - API: http://localhost:3001
 
+### Configuration
+
+- `JWT_SECRET` (optional): secret used to sign auth tokens. When unset, the API generates a random secret on each boot, so tokens stop working when the API restarts and users must sign in again. Tokens expire after 1 hour.
+- Auth is always enforced on protected routes (cart, favorites, checkout, `/auth/me`); the old `ENFORCE_AUTH` flag is gone.
+
 ## Your Task
 
 There are bugs scattered throughout the frontend, backend, and shared packages. Some will be immediately obvious (build failures, runtime crashes), while others are more subtle (incorrect behavior, broken features).

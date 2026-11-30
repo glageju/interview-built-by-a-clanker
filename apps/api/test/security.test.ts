@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
+import { verifyPassword } from "../src/routes/auth.js";
 
 let app: FastifyInstance;
 let n = 0;
@@ -108,5 +109,13 @@ describe("#8 login response", () => {
       payload: { email: a.user.email, password: a.password },
     });
     expect(res.json().user).toEqual({ id: a.user.id, username: a.user.username, email: a.user.email });
+  });
+});
+
+describe("#3 verifyPassword", () => {
+  it("rejects a malformed stored hash instead of matching any password", async () => {
+    expect(await verifyPassword("anything", "scrypt$ab$zz")).toBe(false);
+    expect(await verifyPassword("anything", "scrypt$$")).toBe(false);
+    expect(await verifyPassword("anything", `scrypt$${"00".repeat(16)}$${"00".repeat(8)}`)).toBe(false);
   });
 });

@@ -11,19 +11,28 @@ const scryptAsync = promisify(scrypt) as (
   keylen: number
 ) => Promise<Buffer>;
 
+const SALT_BYTES = 16;
+const HASH_BYTES = 64;
+
 async function hashPassword(password: string): Promise<string> {
-  const salt = randomBytes(16);
-  const hash = await scryptAsync(password, salt, 64);
+  const salt = randomBytes(SALT_BYTES);
+  const hash = await scryptAsync(password, salt, HASH_BYTES);
   return `scrypt$${salt.toString("hex")}$${hash.toString("hex")}`;
 }
 
-async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const [scheme, saltHex, hashHex] = stored.split("$");
-  if (scheme !== "scrypt" || !saltHex || !hashHex) return false;
-  const expected = Buffer.from(hashHex, "hex");
-  const actual = await scryptAsync(password, Buffer.from(saltHex, "hex"), expected.length);
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  const parts = stored.split("$");
+  if (parts.length !== 3 || parts[0] !== "scrypt") return false;
+  const salt = Buffer.from(parts[1], "hex");
+  const expected = Buffer.from(parts[2], "hex");
+  // A short or undecodable hash would let scrypt(keylen 0) match any password.
+  if (salt.length !== SALT_BYTES || expected.length !== HASH_BYTES) return false;
+  const actual = await scryptAsync(password, salt, HASH_BYTES);
   return timingSafeEqual(actual, expected);
 }
+
+// Unknown emails still pay for one scrypt, so login timing doesn't reveal which emails exist.
+const dummyHash = hashPassword(randomBytes(16).toString("hex"));
 
 export async function authRoutes(app: FastifyInstance) {
   app.post("/auth/register", async (request, reply) => {
@@ -64,7 +73,8 @@ export async function authRoutes(app: FastifyInstance) {
     const { email, password } = parsed.data;
     const user = db.users.getByEmail(email);
 
-    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    const passwordOk = await verifyPassword(password, user?.passwordHash ?? (await dummyHash));
+    if (!user || !passwordOk) {
       return reply.status(401).send({ error: "Invalid email or password" });
     }
 
