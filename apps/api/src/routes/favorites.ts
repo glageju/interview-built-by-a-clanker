@@ -1,7 +1,9 @@
 import type { FastifyInstance } from "fastify";
-import type { Persona } from "@acme/shared";
+import { addToCartSchema, type Persona } from "@acme/shared";
 import { db, favorites as favoritesStore, personas as personasStore } from "../db.js";
 import { authenticate } from "../middleware/auth.js";
+
+const addFavoriteSchema = addToCartSchema.pick({ personaId: true });
 
 export async function favoriteRoutes(app: FastifyInstance) {
   app.addHook("preHandler", authenticate);
@@ -23,7 +25,11 @@ export async function favoriteRoutes(app: FastifyInstance) {
 
   app.post("/favorites", async (request, reply) => {
     const { id: userId } = request.user as { id: string };
-    const { personaId } = request.body as { personaId: string };
+    const parsed = addFavoriteSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({ error: parsed.error.flatten() });
+    }
+    const { personaId } = parsed.data;
 
     if (!personaId) {
       return reply.status(400).send({ error: "personaId is required" });
