@@ -1,9 +1,8 @@
+import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { registerSchema, loginSchema, type AuthResponse } from "@acme/shared";
 import { db } from "../db.js";
 import { authenticate } from "../middleware/auth.js";
-
-let userCounter = 0;
 
 function simpleHash(password: string): string {
   let hash = 0;
@@ -28,7 +27,7 @@ export async function authRoutes(app: FastifyInstance) {
       return reply.status(409).send({ error: "Email already registered" });
     }
 
-    const id = `user-${++userCounter}`;
+    const id = randomUUID();
     const user = db.users.create({
       id,
       username,
