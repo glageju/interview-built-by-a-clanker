@@ -9,7 +9,7 @@ async function signedIn() {
     url: "/auth/register",
     payload: { username: "tester", email, password: "secret123" },
   });
-  const token = app.jwt.sign({ id: res.json().user.id });
+  const { token } = res.json();
   return { app, headers: { authorization: `Bearer ${token}` } };
 }
 
@@ -70,6 +70,18 @@ describe("#13 POST /favorites validates its body", () => {
     const { app, headers } = await signedIn();
     const res = await app.inject({ method: "POST", url: "/favorites", headers });
     expect(res.statusCode).toBe(400);
+  });
+
+  it('{ personaId: "" } → 400 with flattened field errors', async () => {
+    const { app, headers } = await signedIn();
+    const res = await app.inject({
+      method: "POST",
+      url: "/favorites",
+      headers,
+      payload: { personaId: "" },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error.fieldErrors.personaId).toBeDefined();
   });
 });
 
