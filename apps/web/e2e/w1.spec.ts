@@ -95,7 +95,7 @@ test("#17 zod 400 renders a readable message, not [object Object]", async ({ pag
 test("#18 queries do not retry 4xx responses", async ({ page }) => {
   let hits = 0;
   page.on("request", (r) => {
-    if (r.method() === "GET" && r.url().endsWith("/personas/p-999")) hits++;
+    if (r.method() === "GET" && r.url() === "http://localhost:3001/personas/p-999") hits++;
   });
   await page.goto("/personas/p-999");
   await page.waitForTimeout(2500); // default retryDelay for the first retry is 1s
