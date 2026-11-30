@@ -1,10 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, queryOptions } from "@tanstack/react-query";
 import { api } from "~/lib/api";
 import { useAuth } from "~/lib/auth";
 import { queryClient } from "~/lib/queryClient";
 import { PersonaCard } from "~/components/PersonaCard";
 import type { Persona } from "@acme/shared";
+
+export const favoritesQueryOptions = queryOptions({
+  queryKey: ["favorites"],
+  queryFn: () => api.get<{ favorites: Persona[] }>("/favorites"),
+});
 
 export const Route = createFileRoute("/favorites")({
   component: FavoritesPage,
@@ -14,8 +19,7 @@ function FavoritesPage() {
   const { user } = useAuth();
 
   const { data, isLoading } = useQuery({
-    queryKey: ["favorites"],
-    queryFn: () => api.get<{ favorites: Persona[] }>("/favorites"),
+    ...favoritesQueryOptions,
     enabled: !!user,
   });
 
